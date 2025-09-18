@@ -4,20 +4,22 @@ LLM_MODEL_SIZE=2B
 
 ACTION_HEAD=scale_dp_policy  #unet_diffusion_policy or scale_dp_policy
 
-DIT_PRETRAIN=/path/to/pretrained/ScaleDP
-MNOP=/path/to/pretrained/qwen2_vl # official qwen2_vl weights
+DIT_PRETRAIN=/home/avni/dexvla/scale_dp_h/open_scale_dp_h_backbone.ckpt
+MNOP=/home/avni/dexvla/Qwen2-VL-2B-Instruct # official qwen2_vl weights
 
 TASKNAME=example_tasks
 
-OUTPUT=/path/to/save/dir
+OUTPUT=/home/avni/dexvla/output_qwen2_stage2
 
-deepspeed --master_port 29604 --num_gpus=8 --num_nodes=1 ./train_vla.py \
+
+
+deepspeed --master_port 29604 --num_gpus=1 --num_nodes=1 ./train_vla.py \
   --deepspeed scripts/zero2.json \
   --use_reasoning True \
   --lora_enable False \
   --action_dim 14 \
   --state_dim 14 \
-  --flash_attn True \
+  --flash_attn False \
   --chunk_size 50 \
   --load_pretrain_dit True \
   --pretrain_dit_path $DIT_PRETRAIN \
@@ -37,8 +39,8 @@ deepspeed --master_port 29604 --num_gpus=8 --num_nodes=1 ./train_vla.py \
   --bf16 True \
   --output_dir $OUTPUT \
   --max_steps 100000 \
-  --per_device_train_batch_size 12 \
-  --gradient_accumulation_steps 1 \
+  --per_device_train_batch_size 1 \
+  --gradient_accumulation_steps 2 \
   --save_strategy "steps" \
   --save_steps 10000 \
   --save_total_limit 50 \
